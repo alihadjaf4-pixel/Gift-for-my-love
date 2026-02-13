@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Gift</title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0; padding: 0;
+        background: url('https://i.ibb.co/0F8Y9qc/valentine-bg.jpg') no-repeat center center fixed;
+        background-size: cover;
+        color: #fff;
+        text-align: center;
+        overflow-x: hidden;
+    }
+    h1 { margin-top: 50px; font-size: 3em; text-shadow: 2px 2px 8px #ff69b4; }
+    .container {
+        margin-top: 50px;
+        background: rgba(0,0,0,0.5);
+        padding: 20px;
+        border-radius: 15px;
+        display: inline-block;
+    }
+    input, textarea { padding: 10px; margin: 10px 0; border-radius: 5px; border: none; width: 80%; max-width: 300px; }
+    button {
+        padding: 12px 25px; background: #ff1493; border: none;
+        color: #fff; font-size: 1em; border-radius: 5px; cursor: pointer; margin-top: 10px;
+    }
+    .gift { margin-top: 30px; display: none; }
+    .gift img { max-width: 250px; border-radius: 15px; margin: 15px 0; }
+    .heart { position: absolute; font-size: 2em; animation: float 5s linear infinite; }
+    @keyframes float { 0% {transform: translateY(0) rotate(0deg);} 50% {transform: translateY(-300px) rotate(180deg);} 100% {transform: translateY(0) rotate(360deg);} }
+    #shareLink { margin-top: 15px; display: block; color: #fff; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>💖 Valentine Surprise 💖</h1>
+
+<div class="container" id="formContainer">
+    <input type="text" id="yourName" placeholder="Your Name">
+    <input type="text" id="partnerName" placeholder="Partner Name">
+    <textarea id="message" rows="4" placeholder="Write your message"></textarea><br>
+    <input type="url" id="photoURL" placeholder="Photo URL (optional)"><br>
+    <button onclick="generateGift()">Create Your Gift</button>
+</div>
+
+<div class="gift" id="giftCard">
+    <h2 id="greeting"></h2>
+    <p id="loveMessage"></p>
+    <img id="lovePhoto" src="" alt="Love Photo">
+    <a id="shareLink" onclick="copyLink()">Copy & Share Your Gift Link 💌</a>
+</div>
+
+<audio id="bgMusic" src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" loop></audio>
+
+<script>
+function generateGift() {
+    const yourName = encodeURIComponent(document.getElementById('yourName').value || "Someone");
+    const partnerName = encodeURIComponent(document.getElementById('partnerName').value || "Someone Special");
+    const message = encodeURIComponent(document.getElementById('message').value || "Happy Valentine's Day!");
+    const photoURL = encodeURIComponent(document.getElementById('photoURL').value || "");
+
+    // Create shareable URL
+    const url = `${window.location.origin}${window.location.pathname}?yourName=${yourName}&partnerName=${partnerName}&message=${message}&photoURL=${photoURL}`;
+
+    // Display the gift
+    displayGift(yourName, partnerName, message, photoURL);
+
+    // Show share link
+    const shareLink = document.getElementById('shareLink');
+    shareLink.href = url;
+    shareLink.innerText = "Copy & Share Your Gift Link 💌";
+    shareLink.style.display = "block";
+
+    // Hide form
+    document.getElementById('formContainer').style.display = 'none';
+
+    // Play music
+    document.getElementById('bgMusic').play();
+
+    createHearts(30);
+}
+
+// Check if URL has parameters for automatic display
+window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    if(params.has('yourName')) {
+        const yourName = params.get('yourName');
+        const partnerName = params.get('partnerName');
+        const message = params.get('message');
+        const photoURL = params.get('photoURL');
+        displayGift(yourName, partnerName, message, photoURL);
+        document.getElementById('formContainer').style.display = 'none';
+        document.getElementById('shareLink').style.display = 'none';
+        document.getElementById('bgMusic').play();
+        createHearts(30);
+    }
+}
+
+function displayGift(yourName, partnerName, message, photoURL) {
+    document.getElementById('greeting').innerText = decodeURIComponent(yourName) + " ❤️ " + decodeURIComponent(partnerName);
+    document.getElementById('loveMessage').innerText = decodeURIComponent(message);
+
+    const photo = document.getElementById('lovePhoto');
+    if(photoURL) {
+        photo.src = decodeURIComponent(photoURL);
+        photo.style.display = 'block';
+    } else {
+        photo.style.display = 'none';
+    }
+
+    document.getElementById('giftCard').style.display = 'block';
+}
+
+// Floating hearts
+function createHearts(num) {
+    for(let i=0;i<num;i++){
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.innerText = '❤️';
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.animationDuration = 3 + Math.random()*3 + 's';
+        document.body.appendChild(heart);
+        setTimeout(()=>{ heart.remove() }, 5000);
+    }
+}
+
+// Copy link function
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(()=> {
+        alert("Link copied! Send it to your Valentine 💌");
+    });
+}
+</script>
+</body>
+</html>
